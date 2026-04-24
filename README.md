@@ -1,10 +1,3 @@
-# AWS-forensic-analysis
-
-Table of Contents: 
-
-
---- 
-
 # AWS Cloud Forensics — Suspicious Access in the Cloud
 
 A cloud forensics lab simulating a real-world incident response scenario in AWS. Given suspicious login activity and potential data exfiltration, I investigated three log sources to identify the attacker, reconstruct the timeline, and produce an incident report. 
@@ -23,7 +16,7 @@ A SOC detects a suspicious login activity and possible data exfiltration from yo
 
 **Impact suspected:** Data downloaded from an S3 bucket named "sensitive-finance-reports". 
 
-#Log Sources
+### Log Sources
 
 - **CloudTrail Logs** (`cloudtrail_logs.json`) — API call history and login events
 - **S3 Access Logs** (`s3_access_logs.log`) — object-level access to S3 buckets
@@ -35,7 +28,7 @@ A SOC detects a suspicious login activity and possible data exfiltration from yo
 
 Before analysis, SHA-256 hashes were generated for each log file to establish a digital fingerprint. The same hashes can be recomputed at any time to confirm the files were not altered during the investigation.
 
---- I calculated the hash values using CertUtil -hashfile 
+`CertUtil -hashfile <filename> SHA256` 
 
 | File | SHA-256 Hash |
 |---|---|
@@ -110,10 +103,10 @@ No. The legitimate login at 10:05 used MFA; the attacker's login at 13:05 did no
 `revenue-summary.csv`, `payroll_extract.csv`, and `vendor_payouts.csv` — all from the `sensitive-finance-reports` bucket.
 
 **How much data was transferred?**  
-64,512 bytes total across three files.
+64,512 bytes total across three files. 20,480 bytes were downloaded from `revenue-summary.csv`, 21,504 bytes from `payroll_extract.csv`, and 22,528 bytes from `vendor_payouts.csv`. 
 
-**Which IAM permissions made this possible?**  
-The `analyst-user` account held `s3:ListAllMyBuckets`, `s3:ListBucket`, and `s3:GetObject` permissions — enough to enumerate and download bucket contents without restriction.
+**Which IAM permissions allowed this exfiltration?**  
+The `analyst-user` account held `s3:ListAllMyBuckets`, `s3:ListBucket`, and `s3:GetObject` permissions — enough to enumerate and download bucket contents without restriction through the `ListBuckets`, `ListObjectsV2`, and `GetObject` events. 
 
 ---
 
@@ -123,25 +116,33 @@ The `analyst-user` account held `s3:ListAllMyBuckets`, `s3:ListBucket`, and `s3:
 SHA-256 hashes were generated at the start of the investigation to establish file integrity baselines. Working copies were used for all analysis, leaving originals unmodified. Incident response notes were maintained throughout to keep the process transparent and reproducible.
 
 **Chain of Custody:**  
-Chain of custody would be documented by recording every instance the evidence was collected, transferred, or analyzed — including timestamps, the identity of each handler, and storage locations. Each handler would sign the chain of custody form. Evidence would be described by file name, hash value, and source system.
+Chain of custody would be documented by recording every instance the evidence was collected, transferred, or analyzed — including timestamps, the identity of each handler, and storage locations. In a cloud environment, CloudTrail and S3 access logs serve as a part of this record, providing timestamps and a trail of who accessed what and when. Each handler would sign the chain of custody form, and evidence would be described by file name, hash value, and source system.
 
 ---
 
 ## Step 6 — Incident Report
 
-**Summary:** The IAM user `analyst-user` was compromised and used by an external attacker operating from IP `185.231.223.14` to exfiltrate sensitive financial data from AWS S3.
-
-**Attack sequence:** The attacker logged into the AWS Management Console without MFA, enumerated S3 buckets, identified the `sensitive-finance-reports` bucket, and downloaded three Q1 financial files in under three minutes.
-
-**Containment recommendations:**
-- Immediately disable or rotate credentials for `analyst-user`
-- Temporarily restrict access to the `sensitive-finance-reports` bucket
-
-**Prevention recommendations:**
-- Enforce MFA for all IAM users, especially those with access to sensitive data
-- Apply least-privilege IAM policies to limit S3 access to only what is necessary
-- Enable CloudTrail monitoring with alerts for anomalous API activity
-- Implement GuardDuty alerts for sensitive file downloads and logins from unfamiliar IPs
+- The suspicious activity was performed using the IAM user analyst-user from the
+external IP address 185.231.223.14.
+- The attacker logged into the AWS console and downloaded sensitive files after
+searching through the S3 resources (buckets and objects). Specifically, the actions
+ConsoleLogin, ListBuckets, ListObjectsV2, GetObject led to the attacker downloading files from
+the sensitive-finance-reports bucket.
+- This activity all happened on 03/18/2025. First, analyst-user logged in at 10:05:00 UTC
+from IP 34.203.10.77 using MFA. At 13:05:00 UTC, the same user logged in from a different IP
+address (185.231.223.14) without MFA. Between 13:06:12 and 13:08:50, the attacker listed S3
+buckets, listed objects in the sensitive-finance-reports bucket, and downloaded 3 financial
+report files titled revenue_summary.csv, payroll_extract.csv, and vendor_payouts.csv.
+- This activity occurred within Amazon Web Services ( s3.amazonaws.com) in the
+us-east-1 region and targeted the sensitive-finance-reports bucket.
+- The attacker used the compromised analyst-user account to carry out malicious activity.
+MFA was not used from the attacker’s log-in, suggesting that the MFA was bypassed or
+disabled for the session.
+- For containment, I recommend to immediately disable or reset the compromised user
+credentials and temporarily restrict access to the affected bucket. For prevention, I recommend
+to require MFA for all users, apply least privilege IAM policies to limit access to sensitive data,
+enable CloudTrail monitoring to detect suspicious activity, and implement alerts for sensitive file
+downloads.
 
 ---
 
@@ -152,12 +153,12 @@ Chain of custody would be documented by recording every instance the evidence wa
 - Cross-referencing CloudTrail, S3 access logs, and VPC flow logs together gives a complete picture: who logged in, what they accessed, and what left the network.
 - IAM least privilege matters — overly broad permissions on `analyst-user` made this exfiltration possible.
 
+## Reflection 
 
---- 
+This lab put me in the role of a SOC analyst responding to a live cloud incident. I had no prior experience reading AWS logs, so I first had to first understand the structure and language of the logs before figuring out what happened. 
 
-#Notes 
+CloudTrail logs the API operation, not the IAM permission behind it. The S3 access logs have a specific format: bucket owner, bucket name, timestamp, remote IP, request ID, operation, object key, HTTP status, and bytes sent. A `200` HTTP status confirmed the downloaded succeded. Each VPC flow log captured the source and destination IPs, ports, protocol, and whether the traffic was accepted or denied. Destination port `443` indicated the traffic was HTTPS and protocol `6` indicated TCP. 
 
-#Definitions 
+No single log told the story. CloudTrail showed what actions were taken, the S3 access los confirmed which files left the bucket and when, and the VPC flow logs showed the network path the data took. 
 
-
-
+I also applied evidence handling principles I had built up in previous labs, including hashing files before analysis, working from copies, and maintaining notes. This specific lab time was in a cloud environment where the "evidence" is log files rather than memory dumps. The chain of custody concept translated directly, with the added fact that CloudTrail and S3 logs themselves serve as part of the audit trail. 
