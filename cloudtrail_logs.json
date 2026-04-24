@@ -1,0 +1,211 @@
+{
+  "Records": [
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA56789012EXAMPLE",
+        "arn": "arn:aws:iam::123456789012:user/analyst-user",
+        "accountId": "123456789012",
+        "userName": "analyst-user"
+      },
+      "eventTime": "2025-03-18T10:05:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "34.203.10.77",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      "requestParameters": {},
+      "responseElements": {},
+      "additionalEventData": {
+        "LoginTo": "https://console.aws.amazon.com/console/home",
+        "MobileVersion": "No",
+        "MFAUsed": "Yes"
+      },
+      "eventID": "b3276a068ea25d20",
+      "eventType": "AwsConsoleSignIn",
+      "recipientAccountId": "123456789012"
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA56789012EXAMPLE",
+        "arn": "arn:aws:iam::123456789012:user/analyst-user",
+        "accountId": "123456789012",
+        "userName": "analyst-user"
+      },
+      "eventTime": "2025-03-18T13:05:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "185.231.223.14",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      "requestParameters": {},
+      "responseElements": {},
+      "additionalEventData": {
+        "LoginTo": "https://console.aws.amazon.com/console/home",
+        "MobileVersion": "No",
+        "MFAUsed": "No"
+      },
+      "eventID": "0832cc1fb0a07b41",
+      "eventType": "AwsConsoleSignIn",
+      "recipientAccountId": "123456789012"
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA56789012EXAMPLE",
+        "arn": "arn:aws:iam::123456789012:user/analyst-user",
+        "accountId": "123456789012",
+        "userName": "analyst-user"
+      },
+      "eventTime": "2025-03-18T13:06:12Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "ListBuckets",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "185.231.223.14",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      "requestParameters": {},
+      "responseElements": {
+        "x-amz-request-id": "REQ123"
+      },
+      "additionalEventData": {},
+      "eventID": "ecb743f8b3aa381b",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "123456789012"
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA56789012EXAMPLE",
+        "arn": "arn:aws:iam::123456789012:user/analyst-user",
+        "accountId": "123456789012",
+        "userName": "analyst-user"
+      },
+      "eventTime": "2025-03-18T13:07:30Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "ListObjectsV2",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "185.231.223.14",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      "requestParameters": {
+        "bucketName": "sensitive-finance-reports",
+        "prefix": "financial/2025/Q1/"
+      },
+      "responseElements": {
+        "keyCount": 3
+      },
+      "additionalEventData": {},
+      "eventID": "3d4f75c274138656",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "123456789012"
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA56789012EXAMPLE",
+        "arn": "arn:aws:iam::123456789012:user/analyst-user",
+        "accountId": "123456789012",
+        "userName": "analyst-user"
+      },
+      "eventTime": "2025-03-18T13:08:30Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "185.231.223.14",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      "requestParameters": {
+        "bucketName": "sensitive-finance-reports",
+        "key": "financial/2025/Q1/revenue-summary.csv"
+      },
+      "responseElements": {
+        "x-amz-request-id": "REQ200"
+      },
+      "additionalEventData": {},
+      "eventID": "8812a7436c2b4ea2",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "123456789012"
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA56789012EXAMPLE",
+        "arn": "arn:aws:iam::123456789012:user/analyst-user",
+        "accountId": "123456789012",
+        "userName": "analyst-user"
+      },
+      "eventTime": "2025-03-18T13:08:40Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "185.231.223.14",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      "requestParameters": {
+        "bucketName": "sensitive-finance-reports",
+        "key": "financial/2025/Q1/payroll_extract.csv"
+      },
+      "responseElements": {
+        "x-amz-request-id": "REQ201"
+      },
+      "additionalEventData": {},
+      "eventID": "aca5e54c1aed04bc",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "123456789012"
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA56789012EXAMPLE",
+        "arn": "arn:aws:iam::123456789012:user/analyst-user",
+        "accountId": "123456789012",
+        "userName": "analyst-user"
+      },
+      "eventTime": "2025-03-18T13:08:50Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "185.231.223.14",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      "requestParameters": {
+        "bucketName": "sensitive-finance-reports",
+        "key": "financial/2025/Q1/vendor_payouts.csv"
+      },
+      "responseElements": {
+        "x-amz-request-id": "REQ202"
+      },
+      "additionalEventData": {},
+      "eventID": "000b42c363aee42c",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "123456789012"
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA56789012EXAMPLE",
+        "arn": "arn:aws:iam::123456789012:user/analyst-user",
+        "accountId": "123456789012",
+        "userName": "analyst-user"
+      },
+      "eventTime": "2025-03-18T13:10:00Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "GetUserPolicy",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "185.231.223.14",
+      "userAgent": "Mozilla/5.0",
+      "requestParameters": {
+        "policyName": "ReadFinanceReports"
+      },
+      "responseElements": {},
+      "eventID": "c89885818a8f74b9",
+      "eventType": "AwsApiCall",
+      "recipientAccountId": "123456789012"
+    }
+  ]
+}
