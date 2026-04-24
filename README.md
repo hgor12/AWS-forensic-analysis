@@ -17,19 +17,13 @@ A cloud forensics lab simulating a real-world incident response scenario in AWS.
 
 A SOC detects a suspicious login activity and possible data exfiltration from your company's cloud environment. You have been given certain logs to investigate who accessed the environment, what reseources were touched, and whether or not data was exfiltrated. 
 
-anomalous API calls flagged by AWS GuardDuty from an unfamiliar IP address. Suspected impact: data downloaded from an S3 bucket named `sensitive-finance-reports`.
-
 **Date of incident:** March 18, 2025  
+
 **Cloud environment:** AWS GuardDuty Reports, anamalous API calls from unfamilar IP 
-**Impact suspected:** Data downloaded from an S3 bucket names "sensitive-finance-reports". 
 
-## Task 
+**Impact suspected:** Data downloaded from an S3 bucket named "sensitive-finance-reports". 
 
-
-
----
-
-## Tools & Log Sources
+#Log Sources
 
 - **CloudTrail Logs** (`cloudtrail_logs.json`) — API call history and login events
 - **S3 Access Logs** (`s3_access_logs.log`) — object-level access to S3 buckets
@@ -40,6 +34,8 @@ anomalous API calls flagged by AWS GuardDuty from an unfamiliar IP address. Susp
 ## Step 1 — Preserve Evidence & Verify Integrity
 
 Before analysis, SHA-256 hashes were generated for each log file to establish a digital fingerprint. The same hashes can be recomputed at any time to confirm the files were not altered during the investigation.
+
+--- I calculated the hash values using CertUtil -hashfile 
 
 | File | SHA-256 Hash |
 |---|---|
@@ -155,3 +151,13 @@ Chain of custody would be documented by recording every instance the evidence wa
 - The absence of MFA on a second login for the same account is a strong indicator of compromise.
 - Cross-referencing CloudTrail, S3 access logs, and VPC flow logs together gives a complete picture: who logged in, what they accessed, and what left the network.
 - IAM least privilege matters — overly broad permissions on `analyst-user` made this exfiltration possible.
+
+
+--- 
+
+#Notes 
+
+#Definitions 
+
+
+
