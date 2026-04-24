@@ -116,7 +116,7 @@ The `analyst-user` account held `s3:ListAllMyBuckets`, `s3:ListBucket`, and `s3:
 SHA-256 hashes were generated at the start of the investigation to establish file integrity baselines. Working copies were used for all analysis, leaving originals unmodified. Incident response notes were maintained throughout to keep the process transparent and reproducible.
 
 **Chain of Custody:**  
-Chain of custody would be documented by recording every instance the evidence was collected, transferred, or analyzed — including timestamps, the identity of each handler, and storage locations. In a cloud environment, CloudTrail and S3 access logs serve as a part of this record, providing timestamps and a trail of who accessed what and when. Each handler would sign the chain of custody form, and evidence would be described by file name, hash value, and source system.
+Chain of custody would be documented by recording every instance the evidence was collected, transferred, or analyzed, including timestamps, the identity of each handler, and storage locations. In a cloud environment, CloudTrail and S3 access logs serve as a part of this record, providing timestamps and a trail of who accessed what and when. Each handler would sign the chain of custody form, and evidence would be described by file name, hash value, and source system.
 
 ---
 
@@ -139,19 +139,9 @@ us-east-1 region and targeted the sensitive-finance-reports bucket.
 MFA was not used from the attacker’s log-in, suggesting that the MFA was bypassed or
 disabled for the session.
 - For containment, I recommend to immediately disable or reset the compromised user
-credentials and temporarily restrict access to the affected bucket. For prevention, I recommend
-to require MFA for all users, apply least privilege IAM policies to limit access to sensitive data,
-enable CloudTrail monitoring to detect suspicious activity, and implement alerts for sensitive file
-downloads.
-
----
-
-## Key Takeaways
-
-- CloudTrail is the primary source for reconstructing *what happened* in AWS — every API call is logged with a timestamp, user, and source IP.
-- The absence of MFA on a second login for the same account is a strong indicator of compromise.
-- Cross-referencing CloudTrail, S3 access logs, and VPC flow logs together gives a complete picture: who logged in, what they accessed, and what left the network.
-- IAM least privilege matters — overly broad permissions on `analyst-user` made this exfiltration possible.
+credentials and temporarily restrict access to the affected bucket.
+- For prevention, I recommend
+to require MFA for all users, apply least privilege IAM policies to limit access to sensitive data, enable CloudTrail monitoring to detect suspicious activity, and implement alerts for sensitive file downloads.
 
 ## Reflection 
 
