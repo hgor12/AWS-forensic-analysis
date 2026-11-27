@@ -8,7 +8,7 @@ A cloud forensics lab simulating a real-world incident response scenario in AWS.
 
 ## Scenario
 
-A SOC detected a suspicious login activity and possible data exfiltration from the company's cloud environment. I was given three log sources to determine who accessed the environment, which resources were touched, and whether or not data was exfiltrated. 
+A SOC detected suspicious login activity and possible data exfiltration from the company's cloud environment. I was given three log sources to determine who accessed the environment, which resources were touched, and whether or not data was exfiltrated. 
 
 **Date of incident:** March 18, 2025  
 
@@ -130,19 +130,19 @@ Chain of custody would be documented by recording every time the evidence was co
 from IP 34.203.10.77 using MFA. At 13:05:00 UTC, the same user logged in from a different IP
 address (185.231.223.14) without MFA. Between 13:06:12 and 13:08:50, the attacker listed S3
 buckets, listed objects in the sensitive-finance-reports bucket, and downloaded three financial
-report files titled revenue_summary.csv, payroll_extract.csv, and vendor_payouts.csv.
+report files titled revenue-summary.csv, payroll_extract.csv, and vendor_payouts.csv.
 - The activity occurred within Amazon Web Services ( s3.amazonaws.com) in the
 us-east-1 region and targeted the sensitive-finance-reports bucket.
-- MFA was not used from the attacker’s log-in, suggesting it was bypassed or
+- MFA was not used for the attacker’s log-in, suggesting it was bypassed or
 disabled for that session.
-- For containment, I recommend to immediately disable or reset the compromised user
-credentials and temporarily restrict access to the affected bucket.
+- For containment, I recommend immediately disabling or reseting the compromised user
+credentials and temporarily restricting access to the affected bucket.
 - For prevention, I recommend
 to require MFA for all users, apply least privilege IAM policies to limit access to sensitive data, enable CloudTrail monitoring to detect suspicious activity, and set up alerts for sensitive file downloads.
 
 ## Reflection 
 
-This lab put me in the role of a SOC analyst responding to a live cloud incident. I had no prior experience reading AWS logs, so I first had to first understand their structure and terminology before I could figure out what happened. 
+This lab put me in the role of a SOC analyst responding to a live cloud incident. I had no prior experience reading AWS logs, so I first had to understand their structure and terminology before I could figure out what happened. 
 
 CloudTrail logs the API operation, not the IAM permission behind it. The S3 access logs follow a specific format: bucket owner, bucket name, timestamp, remote IP, request ID, operation, object key, HTTP status, and bytes sent. A `200` HTTP status confirmed each downloaded succeeded. Each VPC flow log record captured the source and destination IPs, ports, protocol, and whether the traffic was accepted or rejected. Destination port `443` indicated HTTPS traffic, and protocol `6` indicated TCP. 
 
