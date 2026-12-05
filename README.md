@@ -4,7 +4,6 @@ A cloud forensics lab simulating a real-world incident response in AWS. Given su
 
 > **Scenario designed by:** Professor Luciana Wachholtz
 
----
 
 ## Scenario
 
@@ -21,8 +20,6 @@ A SOC detected suspicious login activity and possible data exfiltration from the
 - **S3 Access Logs** (`s3_access_logs.log`): object-level access to S3 buckets
 - **VPC Flow Logs** (`vpc_flow_logs.log`): network traffic to and from servers inside the company's Virtual Private Cloud (VPC) 
 
----
-
 ## Step 1: Preserve Evidence & Verify Integrity
 
 Before analysis, I generated SHA-256 hashes for each log file to establish a digital fingerprint. The same hashes can be recomputed at any time to confirm the files were not altered during the investigation.
@@ -36,8 +33,6 @@ Before analysis, I generated SHA-256 hashes for each log file to establish a dig
 | `vpc_flow_logs.log` | `0dff20e93b8239d78fb2d4456c41ae7cf2f8d5bbea8798ad55ce7bf63d3776eb` |
 
 I made working copies of each file for analysis and left the originals untouched. 
-
----
 
 ## Step 2: Log Analysis
 
@@ -99,8 +94,6 @@ The third record is the most serious finding in the data. After the downloads, a
 
 The first two records show the same host talking to S3 while the downloads were happening. The downloads themselves did not go through this host. The S3 access logs show them going straight from the bucket to `185.231.223.14` over the internet, a path VPC flow logs cannot see.
 
----
-
 ## Step 3: Timeline Reconstruction
 
 | Timestamp (UTC) | Source | Event | User / IP | Details |
@@ -115,8 +108,6 @@ The first two records show the same host talking to S3 while the downloads were 
 | 2025-03-18 13:08:50 | CloudTrail + S3 | `GetObject` | `analyst-user` / `185.231.223.14` | Downloads `vendor_payouts.csv` (22,528 bytes). |
 | 2025-03-18 13:10:00 | CloudTrail | `GetUserPolicy` | `analyst-user` / `185.231.223.14` | Looks up the policy `ReadFinanceReports`. |
 | 2025-03-18 13:11:00 – 13:11:50 | VPC Flow | Connection | `10.0.2.45` → `185.231.223.14` | **Internal host sends 22,000 bytes to the attacker's IP.** |
-
----
 
 ## Step 4: Analysis
 
@@ -135,8 +126,6 @@ No. The 13:05 login has MFAUsed: No, while the 10:05 login used MFA.
 **Which IAM permissions allowed this exfiltration?**  
 The `analyst-user` account held `s3:ListAllMyBuckets`, `s3:ListBucket`, and `s3:GetObject` permissions, which allowed the account to enumerate and download bucket contents without restriction through the `ListBuckets`, `ListObjectsV2`, and `GetObject` calls. 
 
----
-
 ## Step 5: Evidence Handling
 
 **Preservation:**  
@@ -145,19 +134,17 @@ I generated SHA-256 hashes when I received the files, to establish integrity bas
 **Chain of Custody:**  
 In this lab the evidence came straight from my professor, so the chain had one step. In a real case I would record every collection, transfer and analysis of the evidence: the time, who handled it, where it was stored, and each file's name, hash and source system, with every handler signing the record. In a cloud environment, CloudTrail and the S3 access logs are part of that record too, because they show who accessed what and when.
 
----
-
 ## Step 6: Incident Report
 
 **Summary**: On March 18, 2025, between 13:05 and 13:11 UTC, the analyst-user credentials were used from external IP 185.231.223.14 without MFA. The attacker downloaded three financial files (64,512 bytes) from sensitive-finance-reports and looked up the account's permissions. An internal host, 10.0.2.45, also connected to the attacker's IP and sent it 22,000 bytes.
 
 **Findings**:
 
-At 10:05 UTC, analyst-user logged in from 34.203.10.77 with MFA. At 13:05 UTC, the same account logged in from 185.231.223.14 without MFA.
-Between 13:06:12 and 13:08:50, that session listed the account's S3 buckets, listed the financial/2025/Q1/ folder, and downloaded revenue-summary.csv, payroll_extract.csv and vendor_payouts.csv.
-At 13:10:00, it looked up the IAM policy ReadFinanceReports.
-At 13:11:00–13:11:50, internal host 10.0.2.45 sent 22,000 bytes to 185.231.223.14 over HTTPS.
-All activity was in AWS us-east-1.
+- At 10:05 UTC, analyst-user logged in from 34.203.10.77 with MFA. At 13:05 UTC, the same account logged in from 185.231.223.14 without MFA.
+- Between 13:06:12 and 13:08:50, that session listed the account's S3 buckets, listed the financial/2025/Q1/ folder, and downloaded revenue-summary.csv, payroll_extract.csv and vendor_payouts.csv.
+- At 13:10:00, it looked up the IAM policy ReadFinanceReports.
+- At 13:11:00–13:11:50, internal host 10.0.2.45 sent 22,000 bytes to 185.231.223.14 over HTTPS.
+- All activity was in AWS us-east-1.
 
 **Containment**:
 
